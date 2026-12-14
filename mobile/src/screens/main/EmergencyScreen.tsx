@@ -35,7 +35,7 @@ export const EmergencyScreen: React.FC = () => {
                         If anyone is hurt or in immediate danger, call 112 first.
                     </Text>
                 </View>
-                <Button title="Call 112" variant="danger" size="large" fullWidth onPress={() => Linking.openURL('tel:112')} testID="emergency-call" icon={<Ionicons name="call" size={20} color="#FFFFFF" />} style={styles.call} />
+                <Button title="Call 112" variant="danger" size="large" fullWidth onPress={() => Linking.openURL('tel:112')} testID="emergency-call" icon={<Ionicons name="call" size={20} color={colors.onError} />} style={styles.call} />
 
                 <View style={[styles.steps, { backgroundColor: colors.card, borderColor: colors.line }]}>
                     {STEPS.map((s, i) => (
