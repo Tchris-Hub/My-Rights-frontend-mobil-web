@@ -64,6 +64,7 @@ export const DocumentGeneratorScreen: React.FC = () => {
     const [consultMessages, setConsultMessages] = useState<ConsultMessage[]>([]);
     const [draftContent, setDraftContent] = useState('');
     const [isLoading, setIsLoading] = useState(true);
+    const [templatesFailed, setTemplatesFailed] = useState(false);
     const [userInput, setUserInput] = useState('');
     const [generationQuotaRemaining, setGenerationQuotaRemaining] = useState<number | null>(null);
 
@@ -89,11 +90,12 @@ export const DocumentGeneratorScreen: React.FC = () => {
     const loadTemplates = async () => {
         try {
             setIsLoading(true);
+            setTemplatesFailed(false);
             const data = await legalService.getTemplates();
             setTemplates(data);
         } catch (error) {
             logger.error('Error loading templates:', error);
-            Alert.alert('Cloud Sync Error', 'Unable to retrieve legal templates. Please check your connection.');
+            setTemplatesFailed(true);
         } finally {
             setIsLoading(false);
         }
@@ -265,7 +267,16 @@ export const DocumentGeneratorScreen: React.FC = () => {
                 </View>
             ) : (
                 <View style={styles.workflowContainer}>
-                    {step === 'SELECT' && (
+                    {step === 'SELECT' && (templatesFailed || templates.length === 0) && (
+                        <View style={styles.centerContainer}>
+                            <Ionicons name="cloud-offline-outline" size={44} color={colors.outline} />
+                            <Text style={[styles.emptyTitle, { color: colors.onSurface }]}>Could not load the document types</Text>
+                            <Text style={[styles.loadingText, { color: colors.onSurfaceVariant, textAlign: 'center' }]}>Check your connection and try again.</Text>
+                            <Button title="Try again" variant="secondary" onPress={loadTemplates} />
+                        </View>
+                    )}
+
+                    {step === 'SELECT' && !templatesFailed && templates.length > 0 && (
                         <ScrollView contentContainerStyle={styles.templatesList} showsVerticalScrollIndicator={false}>
                             <View style={[styles.templateGroup, { backgroundColor: colors.card, borderColor: colors.line }]}>
                                 {templates.map((t, idx) => (
@@ -391,8 +402,9 @@ export const DocumentGeneratorScreen: React.FC = () => {
 const styles = StyleSheet.create({
     container: { flex: 1 },
     flex: { flex: 1 },
-    centerContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+    centerContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 32 },
     loadingText: { ...theme.typography.bodyMd },
+    emptyTitle: { ...theme.typography.titleMd, textAlign: 'center' },
     workflowContainer: { flex: 1 },
     templatesList: { padding: 16, paddingBottom: 32 },
     templateGroup: { borderWidth: 1, borderRadius: theme.borderRadius.lg, overflow: 'hidden' },

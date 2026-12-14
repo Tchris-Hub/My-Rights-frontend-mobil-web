@@ -20,6 +20,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import { legalService, Chapter, Section } from '../../services/legalService';
 import { accountService } from '../../services/account.service';
+import { logger } from '../../utils/logger';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -29,6 +30,7 @@ export const ConstitutionExplorerScreen: React.FC = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [chapters, setChapters] = useState<Chapter[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [expandedChapter, setExpandedChapter] = useState<string | null>(null);
 
     useEffect(() => {
@@ -38,6 +40,7 @@ export const ConstitutionExplorerScreen: React.FC = () => {
     const loadConstitution = async () => {
         try {
             setIsLoading(true);
+            setLoadFailed(false);
             const data = await legalService.getConstitution();
             setChapters(data);
             
@@ -49,8 +52,8 @@ export const ConstitutionExplorerScreen: React.FC = () => {
                 setExpandedChapter(data[0].id.toString());
             }
         } catch (error) {
-            console.error('Error loading constitution:', error);
-            Alert.alert('Could not load the Constitution', 'Check your connection and try again.');
+            logger.error('Error loading constitution:', error);
+            setLoadFailed(true);
         } finally {
             setIsLoading(false);
         }
@@ -125,6 +128,13 @@ export const ConstitutionExplorerScreen: React.FC = () => {
                 <View style={styles.centered}>
                     <ActivityIndicator size="large" color={colors.primary} />
                     <Text style={[styles.centeredText, { color: colors.onSurfaceVariant }]}>Loading the Constitution</Text>
+                </View>
+            ) : loadFailed || chapters.length === 0 ? (
+                <View style={styles.centered}>
+                    <Ionicons name="cloud-offline-outline" size={44} color={colors.outline} />
+                    <Text style={[styles.centeredTitle, { color: colors.onSurface }]}>Could not load the Constitution</Text>
+                    <Text style={[styles.centeredText, { color: colors.onSurfaceVariant }]}>Check your connection and try again.</Text>
+                    <Button title="Try again" variant="secondary" onPress={loadConstitution} style={styles.clear} />
                 </View>
             ) : filteredChapters.length === 0 ? (
                 <View style={styles.centered}>
