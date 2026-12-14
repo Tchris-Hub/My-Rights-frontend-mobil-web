@@ -21,6 +21,11 @@ export const CustomSplashScreen: React.FC<SplashScreenProps> = ({ onAnimationFin
     const exit = useRef(new Animated.Value(1)).current;
     const introDone = useRef(false);
     const finished = useRef(false);
+    // Read readiness through a ref: the intro callback below is created on first render,
+    // so reading the prop there would see its first value and never exit if the app
+    // became ready while the intro was still playing.
+    const appReady = useRef(isAppReady);
+    appReady.current = isAppReady;
 
     const tryExit = () => {
         if (finished.current || !introDone.current) return;
@@ -42,7 +47,7 @@ export const CustomSplashScreen: React.FC<SplashScreenProps> = ({ onAnimationFin
             Animated.delay(250),
         ]).start(() => {
             introDone.current = true;
-            if (isAppReady) tryExit();
+            if (appReady.current) tryExit();
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
